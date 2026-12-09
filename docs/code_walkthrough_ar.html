@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>الدليل الشامل لشرح كود وهندسة تطبيق حافظ (Hafez)</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 18mm 16mm 18mm 16mm;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+      color: #17231E;
+      background: #FFFFFF;
+      line-height: 1.75;
+      font-size: 10.5pt;
+      margin: 0;
+      padding: 0;
+    }
+    .cover-header {
+      background: linear-gradient(135deg, #087F5B 0%, #065F46 100%);
+      color: #FFFFFF;
+      padding: 22px 24px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+    .cover-header h1 {
+      margin: 0 0 6px 0;
+      font-size: 20pt;
+      font-weight: 800;
+      color: #FFFFFF;
+      border: none;
+      padding: 0;
+    }
+    .cover-header p {
+      margin: 0;
+      font-size: 10.5pt;
+      opacity: 0.92;
+    }
+    h2 {
+      color: #087F5B;
+      font-size: 14pt;
+      font-weight: 800;
+      border-bottom: 2px solid #D1FAE5;
+      padding-bottom: 5px;
+      margin-top: 22px;
+      margin-bottom: 10px;
+      page-break-after: avoid;
+    }
+    h3 {
+      color: #065F46;
+      font-size: 11.5pt;
+      font-weight: 700;
+      margin-top: 14px;
+      margin-bottom: 6px;
+      page-break-after: avoid;
+    }
+    p {
+      margin: 6px 0 10px 0;
+    }
+    ul, ol {
+      margin: 6px 0 12px 0;
+      padding-right: 22px;
+    }
+    li {
+      margin-bottom: 5px;
+    }
+    code {
+      font-family: "Consolas", "Courier New", monospace;
+      background: #F0F5F2;
+      color: #065F46;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 9.2pt;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+    pre {
+      background: #101A17;
+      color: #E6F4EE;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 8.8pt;
+      line-height: 1.5;
+      direction: ltr;
+      text-align: left;
+      white-space: pre-wrap;
+      overflow-wrap: break-word;
+      margin: 10px 0 14px 0;
+      page-break-inside: avoid;
+    }
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+    }
+    .callout {
+      background: #F5F8F6;
+      border-right: 4px solid #087F5B;
+      padding: 10px 14px;
+      border-radius: 6px;
+      margin: 12px 0;
+      page-break-inside: avoid;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 16px 0;
+      font-size: 9.5pt;
+      page-break-inside: avoid;
+    }
+    th {
+      background: #087F5B;
+      color: #FFFFFF;
+      text-align: right;
+      padding: 8px 10px;
+      font-weight: 700;
+    }
+    td {
+      border: 1px solid #D9E4DF;
+      padding: 7px 10px;
+      vertical-align: top;
+    }
+    tr:nth-child(even) td {
+      background: #F5F8F6;
+    }
+    .badge {
+      display: inline-block;
+      background: #D1FAE5;
+      color: #065F46;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 8.5pt;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cover-header">
+    <h1>الدليل الشامل لشرح كود وهندسة تطبيق حافظ (Hafez)</h1>
+    <p>تطبيق Flutter لإدارة الأصول والأجهزة المنزلية والضمانات والصيانة والتذكيرات — Offline-First 100%</p>
+  </div>
+
+  <p>
+    يشرح هذا المستند بالتفصيل البنية البرمجية الكاملة لتطبيق <strong>حافظ (Hafez)</strong>، طريقة تقسيم الطبقات (Clean Architecture Layers)، كيفية ربط الميزات (Features) ببعضها البعض، آلية عمل قاعدة البيانات المحلية <code>Hive</code>، نظام الإشعارات، النسخ الاحتياطي، تقارير <code>PDF</code>، الأمان، وإعدادات المنصات (<code>Android</code> / <code>iOS</code>).
+  </p>
+
+  <h2>1. الفلسفة الهندسية للتطبيق</h2>
+  <ul>
+    <li><strong>عمل أوفلاين بالكامل (100% Offline-First):</strong> لا يوجد Backend أو Firebase أو REST APIs أو قواعد بيانات سحابية أو حسابات مستخدمين؛ كل البيانات والملفات محفوظة محلياً على جهاز المستخدم.</li>
+    <li><strong>قاعدة البيانات الوحيدة:</strong> <code>Hive</code> عبر <code>DatabaseService</code>، مع فصل كامل بين نماذج التخزين (<code>Models</code>) وكيانات العمل (<code>Entities</code>).</li>
+    <li><strong>فصل المسؤوليات (Clean Architecture per Feature):</strong>
+      <ul>
+        <li>طبقة العرض (<code>Presentation</code>) لا تتعامل مع <code>Hive</code> أو الملفات مباشرة، بل تتحدث فقط مع <code>Cubit</code>.</li>
+        <li>الـ <code>Cubit</code> لا يعرف تفاصيل قاعدة البيانات، بل يعتمد على عقود الـ <code>Repository</code> أو الـ <code>UseCase</code> أو <code>AppServices</code>.</li>
+        <li>طبقة <code>Domain</code> مكتوبة بـ Dart خالص (<code>Equatable</code> + <code>dartz</code>) ولا تعتمد على Flutter أو Hive.</li>
+        <li>طبقة <code>Data</code> تحتوي على <code>LocalDataSource</code> (التعامل المباشر مع Hive) و <code>Model</code> (التحويل من/إلى Hive و JSON و Entity) و <code>RepositoryImpl</code> (التحقق من القواعد وتحويل الأخطاء إلى <code>Failure</code>).</li>
+      </ul>
+    </li>
+    <li><strong>حقن التبعيات (Dependency Injection):</strong> عبر <code>GetIt</code> في <code>lib/core/di/injection_container.dart</code>.</li>
+  </ul>
+
+  <h2>2. الهيكل العام للمشروع</h2>
+  <pre><code>lib/
+├── main.dart                     # نقطة البداية، التهيئة، قفل التطبيق، وربط الـ Cubits
+├── core/
+│   ├── di/
+│   │   └── injection_container.dart
+│   ├── database/
+│   │   ├── database_service.dart
+│   │   └── hive/
+│   │       ├── adapters/         # 7 TypeAdapters يدوية ومستقرة
+│   │       ├── default_category_seeder.dart
+│   │       ├── hive_migration_manager.dart
+│   │       └── hive_registry.dart
+│   ├── notifications/
+│   │   └── notification_service.dart
+│   ├── services/
+│   │   ├── app_router.dart       # GoRouter والمسارات
+│   │   ├── app_services.dart     # القواعد المشتركة بين الميزات
+│   │   ├── app_theme.dart        # الثيم الفاتح والداكن
+│   │   ├── backup_service.dart   # النسخ الاحتياطي والاستعادة
+│   │   ├── entitlement_service.dart
+│   │   ├── file_storage_service.dart
+│   │   ├── home_widget_service.dart
+│   │   ├── pdf_report_service.dart
+│   │   └── security_service.dart
+│   └── utils/
+│       ├── constants/            # الألوان، ثوابت Hive، المسارات، ثوابت التطبيق
+│       ├── extensions/           # اختصارات BuildContext و DateTime
+│       ├── helpers/              # حساب الضمان، تنسيق العملة والتاريخ، Failure
+│       ├── validators/           # قواعد التحقق من المدخلات
+│       └── widgets/              # مكونات UI قابلة لإعادة الاستخدام
+└── features/
+    ├── dashboard/                # الرئيسية، التحليلات، وتقارير PDF
+    ├── assets/                   # الأصول، التصنيفات، ومسح/توليد QR
+    ├── warranties/               # الضمانات وحساب حالتها
+    ├── maintenance/              # سجل الصيانة وتكلفة الملكية
+    ├── reminders/                # التذكيرات والربط بالإشعارات
+    ├── documents/                # المستندات المرفقة وعارض PDF/الصور
+    └── settings/                 # الإعدادات، القفل، والنسخ الاحتياطي</code></pre>
+
+  <h2>3. كيف تتدفق البيانات داخل كل Feature؟</h2>
+  <pre><code>[UI Page / Form]
+       │  (تستدعي دالة على الـ Cubit)
+       ▼
+[Feature Cubit] ──► [AppServices / UseCase] (عند وجود منطق مشترك أو حسابات)
+       │  (تستدعي عقد Repository)
+       ▼
+[Domain Repository (Interface)]
+       │  (ينفذها)
+       ▼
+[Data RepositoryImpl] ──► (تتحقق من الصحة وترجع Either&lt;Failure, T&gt;)
+       │
+       ▼
+[LocalDataSource] ──► [DatabaseService.box] ──► (Hive على القرص)</code></pre>
+
+  <div class="callout">
+    <strong>لماذا فصلنا <code>Entity</code> عن <code>Model</code>؟</strong><br />
+    الـ <code>Entity</code> في <code>domain/entities/</code> كائن نقي (<code>Equatable</code>) يعبر عن منطق التطبيق فقط (مثل <code>WarrantyEntity</code> التي تحسب <code>status</code> و <code>remainingDays</code> ديناميكياً من التاريخ ولا تخزن حالة قد تصبح قديمة). أما الـ <code>Model</code> في <code>data/models/</code> فمسؤول فقط عن التخزين في Hive والتحويل عبر <code>toEntity()</code> و <code>fromEntity()</code> و <code>toJson()</code> و <code>fromJson()</code> المستخدمة في النسخ الاحتياطي.
+  </div>
+
+  <h2>4. شرح ملفات النواة (<code>lib/core/</code>)</h2>
+
+  <h3>4.1 قاعدة البيانات (<code>core/database/</code>)</h3>
+  <p>يدير <code>DatabaseService</code> دورة حياة Hive بالكامل عبر <code>init({String? testDirectoryPath})</code>: في التشغيل العادي يستدعي <code>Hive.initFlutter()</code>، وفي الاختبارات يستقبل مجلداً مؤقتاً عبر <code>Hive.init(testDirectoryPath)</code>، ويضمن عدم الوصول لأي Box قبل إتمام التهيئة.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>اسم الصندوق (Box)</th>
+        <th>TypeId</th>
+        <th>النموذج (Model)</th>
+        <th>الوظيفة</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><code>assetsBox</code></td><td><code>1</code></td><td><code>AssetModel</code></td><td>الأصول والأجهزة المنزلية</td></tr>
+      <tr><td><code>categoriesBox</code></td><td><code>2</code></td><td><code>CategoryModel</code></td><td>التصنيفات الافتراضية والمخصصة</td></tr>
+      <tr><td><code>warrantiesBox</code></td><td><code>3</code></td><td><code>WarrantyModel</code></td><td>سجلات الضمانات المرتبطة بالأصول</td></tr>
+      <tr><td><code>maintenanceBox</code></td><td><code>4</code></td><td><code>MaintenanceModel</code></td><td>سجل الصيانة والتكاليف</td></tr>
+      <tr><td><code>remindersBox</code></td><td><code>5</code></td><td><code>ReminderModel</code></td><td>التذكيرات المجدولة</td></tr>
+      <tr><td><code>documentsBox</code></td><td><code>6</code></td><td><code>DocumentModel</code></td><td>بيانات المستندات والملفات المحلية</td></tr>
+      <tr><td><code>settingsBox</code></td><td><code>7</code></td><td><code>AppSettingsModel</code></td><td>الثيم، اللغة، العملة، الإشعارات، والقفل</td></tr>
+      <tr><td><code>metaBox</code></td><td>—</td><td><code>dynamic</code></td><td>رقم نسخة السكيما <code>schema_version</code> وحالة التهيئة</td></tr>
+    </tbody>
+  </table>
+
+  <ul>
+    <li><strong>TypeAdapters يدوية:</strong> تمت كتابة الـ 7 adapters يدوياً بفهرسة الحقول (<code>writeByte(index)</code>) لضمان الاستقرار وتجنب مشاكل <code>build_runner</code>.</li>
+    <li><strong><code>HiveMigrationManager</code>:</strong> يفحص <code>schema_version</code> (حالياً <code>1</code>) لتنفيذ أي ترقيات مستقبلية بالتسلسل.</li>
+    <li><strong><code>DefaultCategorySeeder</code>:</strong> يزرع 5 تصنيفات افتراضية محمية (<code>isDefault: true</code>) باللغتين العربية والإنجليزية.</li>
+  </ul>
+
+  <h3>4.2 حقن التبعيات (<code>core/di/injection_container.dart</code>)</h3>
+  <p>يتم التسجيل داخل <code>configureDependencies(...)</code> بالترتيب: تهيئة <code>DatabaseService</code> ← تسجيل الخدمات الأساسية (<code>FileStorageService</code>, <code>NotificationGateway</code>, <code>SecurityGateway</code>, <code>EntitlementService</code>, <code>PdfReportService</code>) ← تسجيل جميع <code>LocalDataSource</code>s و <code>RepositoryImpl</code>s ← تسجيل <code>AppServices</code>, <code>BackupService</code> والـ UseCases ← تسجيل الـ Cubits (<code>SettingsCubit</code> كـ Singleton وباقي الـ Cubits كـ Factory).</p>
+
+  <h3>4.3 المنسق المركزي للعمليات المشتركة (<code>core/services/app_services.dart</code>)</h3>
+  <ul>
+    <li><strong><code>deleteAssetSafely(String assetId)</code>:</strong> يمنع وجود سجلات يتيمة؛ عند حذف أصل يقوم بحذف الضمان المرتبط، سجلات الصيانة، التذكيرات، إلغاء كل الإشعارات المرتبطة، حذف المستندات وملفاتها الفعلية، حذف صورة الأصل، ثم حذف الأصل نفسه.</li>
+    <li><strong><code>reconcileNotifications()</code>:</strong> يقرأ الإعدادات الحالية، يلغي الإشعارات القديمة (<code>cancelAll</code>)، ويعيد جدولة التذكيرات النشطة المستقبلية (<code>rem_</code>)، تنبيهات انتهاء الضمان قبلها بالأيام المحددة الساعة 9 صباحاً (<code>war_</code>)، ومواعيد الصيانة القادمة (<code>mnt_</code>).</li>
+    <li><strong><code>clearAllApplicationData()</code>:</strong> يلغي الإشعارات، يحذف ملفات الميديا المحلية، ويفرّغ الصناديق ويعيد زرع التصنيفات الافتراضية.</li>
+  </ul>
+
+  <h3>4.4 الإشعارات وإدارة الملفات المحلية</h3>
+  <ul>
+    <li><strong><code>NotificationService</code>:</strong> يطبق <code>NotificationGateway</code> باستخدام <code>flutter_local_notifications</code> (<code>22.3.3</code>) مع <code>timezone</code> و <code>flutter_timezone</code>، ويولّد معرفات رقمية ثابتة موجبة عبر <code>stableIdFromKey(...)</code>.</li>
+    <li><strong><code>FileStorageService</code>:</strong> ينسخ الصور إلى <code>hafez_media/images/</code> والمستندات إلى <code>hafez_media/documents/</code> بأسماء <code>UUID</code> فريدة حتى لا تتأثر البيانات عند حذف الملف الأصلي من الجهاز.</li>
+  </ul>
+
+  <h3>4.5 النسخ الاحتياطي والاستعادة (<code>core/services/backup_service.dart</code>)</h3>
+  <p>ينشئ أرشيف ZIP محمولاً بامتداد <code>.hafezbackup</code> يضم <code>manifest.json</code> (مع بصمة <code>SHA-256</code>)، و<code>data.json</code> (بمسارات نسبية محمولة <code>media/...</code>)، وملفات الصور والمستندات الفعلية.</p>
+  <p><strong>ضمانات الأمان عند الاستعادة (<code>restoreFromFile</code>):</strong></p>
+  <ol>
+    <li>فك الضغط في مجلد مؤقت مع فحص كل مسار لمنع هجمات <strong>Path Traversal</strong>.</li>
+    <li>التحقق من وجود <code>manifest.json</code> و <code>data.json</code> وتوافق <code>formatVersion</code> ومطابقة <code>SHA-256</code> قبل تعديل Hive.</li>
+    <li>تحليل كل السجلات في الذاكرة أولاً وأخذ لقطة احتياطية (Snapshot) من Hive للتراجع الفوري (<code>Rollback</code>) إذا فشل أي جزء أثناء الكتابة.</li>
+    <li>نقل ملفات الميديا لمجلدات التطبيق الجديدة ومزامنة الإشعارات بعد الاستعادة.</li>
+  </ol>
+
+  <h3>4.6 تقارير PDF والأمان والقفل</h3>
+  <ul>
+    <li><strong><code>PdfReportService</code>:</strong> يولّد 7 تقارير أوفلاين بالكامل (الأصول الكامل، أصل واحد، الضمانات، الصيانة، المصاريف المالي، الشهري، السنوي) بدعم <code>RTL</code> العربي و <code>LTR</code> الإنجليزي والخطوط العربية المتاحة محلياً.</li>
+    <li><strong><code>SecurityService</code> و <code>AppLockPage</code>:</strong> يحفظ رمز PIN بصيغة <code>SHA-256(salt:pin)</code> داخل <code>FlutterSecureStorage</code> (وليس Hive)، ويدعم البصمة عبر <code>local_auth</code>، مع قفل تلقائي عند العودة من الخلفية عبر <code>WidgetsBindingObserver</code> في <code>main.dart</code>.</li>
+    <li><strong><code>HomeWidgetSyncService</code> و <code>EntitlementService</code>:</strong> يكتب الأول <code>home_widget_snapshot.json</code> بملخص التنبيهات القادمة، ويفصل الثاني صلاحيات الميزات المستقبلية عن منطق التطبيق دون أي شاشات دفع وهمية.</li>
+  </ul>
+
+  <h2>5. شرح الميزات (<code>lib/features/</code>) وكيفية ربطها</h2>
+  <p>في <code>main.dart</code> تُوفَّر الـ Cubits على مستوى الجذر عبر <code>MultiBlocProvider</code>، ويراقب <code>MultiBlocListener</code> أي تغييرات في <code>AssetsCubit</code> أو <code>WarrantiesCubit</code> أو <code>MaintenanceCubit</code> أو <code>RemindersCubit</code> لتحديث <code>DashboardCubit</code> تلقائياً، كما يحدّث تغيّر ملخص Dashboard لقطة <code>HomeWidgetSyncService</code>.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>الميزة (Feature)</th>
+        <th>أهم الملفات</th>
+        <th>الدور الأساسي والربط</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>dashboard</code></td>
+        <td><code>GetDashboardSummaryUseCase</code>، <code>GetExpenseAnalyticsUseCase</code>، <code>DashboardPage</code>، <code>AnalyticsPage</code>، <code>ReportsPage</code></td>
+        <td>تجميع إحصائيات حقيقية من Hive، رسوم <code>fl_chart</code> البيانية، وشاشة تقارير PDF.</td>
+      </tr>
+      <tr>
+        <td><code>assets</code></td>
+        <td><code>AssetsCubit</code>، <code>AssetsListPage</code>، <code>AssetFormPage</code>، <code>AssetDetailPage</code>، <code>CategoriesPage</code>، <code>QrScannerPage</code></td>
+        <td>إدارة الأصول والتصنيفات (مع حماية الافتراضية)، الفلترة المتقدمة، وتوليد/مسح QR بصيغة <code>hafez://asset/&lt;id&gt;</code>.</td>
+      </tr>
+      <tr>
+        <td><code>warranties</code></td>
+        <td><code>WarrantiesCubit</code>، <code>WarrantyRepositoryImpl</code>، <code>WarrantiesPage</code></td>
+        <td>إدارة الضمانات، منع أكثر من ضمان لكل أصل في الـ MVP، وحساب الحالة ديناميكياً عبر <code>WarrantyCalculator</code>.</td>
+      </tr>
+      <tr>
+        <td><code>maintenance</code></td>
+        <td><code>MaintenanceCubit</code>، <code>CalculateAssetOwnershipUseCase</code>، <code>MaintenancePage</code></td>
+        <td>سجل الصيانة، حساب إجمالي الصيانة وتكلفة الملكية (الشراء + الصيانة)، والفلترة بالأصل والتاريخ والتكلفة.</td>
+      </tr>
+      <tr>
+        <td><code>reminders</code></td>
+        <td><code>RemindersCubit</code>، <code>RemindersPage</code>، <code>ReminderFormPage</code></td>
+        <td>تذكيرات قادمة ومكتملة، تفعيل/إيقاف الإشعار، ومزامنة فورية مع <code>NotificationService</code>.</td>
+      </tr>
+      <tr>
+        <td><code>documents</code></td>
+        <td><code>DocumentsCubit</code>، <code>DocumentsPage</code>، <code>DocumentFormPage</code>، <code>DocumentViewerPage</code></td>
+        <td>حفظ فواتير وشهادات وكتيبات PDF والصور محلياً، ربطها بالأصل أو الضمان، ومعاينتها أوفلاين.</td>
+      </tr>
+      <tr>
+        <td><code>settings</code></td>
+        <td><code>SettingsCubit</code>، <code>SettingsPage</code>، <code>BackupRestorePage</code>، <code>AppLockPage</code></td>
+        <td>الثيم، اللغة، العملة، تفضيلات الإشعارات، مساحة التخزين، النسخ الاحتياطي، الأمان، ومسح البيانات.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>6. تعديلات المنصات والاختبارات</h2>
+  <ul>
+    <li><strong>Android:</strong> تفعيل <code>isCoreLibraryDesugaringEnabled = true</code> و <code>multiDexEnabled = true</code> في <code>android/app/build.gradle.kts</code>، استخدام <code>FlutterFragmentActivity</code> في <code>MainActivity.kt</code> لدعم <code>local_auth</code>، إضافة الأذونات ومستقبلات الإشعارات في <code>AndroidManifest.xml</code>، إضافة <code>kotlin.incremental=false</code> في <code>gradle.properties</code> لمنع قفل ملفات الكاش على Windows، وتثبيت <code>flutter_local_notifications: ^22.3.3</code> و <code>permission_handler: ^12.0.1</code> للتوافق مع <code>compileSdk 36</code>.</li>
+    <li><strong>iOS:</strong> إضافة اللغتين <code>ar</code> و <code>en</code> وأوصاف أذونات الكاميرا والمعرض و Face ID في <code>Info.plist</code>، وتعيين <code>UNUserNotificationCenter.current().delegate</code> في <code>AppDelegate.swift</code>.</li>
+    <li><strong>الاختبارات (<code>test/</code>):</strong> تغطي اختبارات الوحدة (<code>warranty_calculator_test.dart</code>, <code>ownership_cost_and_validators_test.dart</code>, <code>backup_and_analytics_test.dart</code>, <code>phase3_security_pdf_entitlement_test.dart</code>)، واختبارات المستودعات (<code>hive_repositories_test.dart</code>)، واختبارات الـ Cubits (<code>phase1_cubits_test.dart</code>, <code>phase2_documents_and_filters_test.dart</code>)، واختبار التدفق الكامل للتطبيق (<code>full_app_workflow_test.dart</code>).</li>
+  </ul>
+
+</body>
+</html>
